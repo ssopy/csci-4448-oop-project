@@ -2,6 +2,7 @@ package oop.pokemon.model;
 
 import oop.pokemon.observer.HealthChangedEvent;
 import oop.pokemon.observer.PokemonObserver;
+import oop.pokemon.observer.StatusEvent;
 import oop.pokemon.status.Healthy;
 import oop.pokemon.status.StatusCondition;
 
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+//observer subject and the state context
 public class Pokemon {
     private final PokemonSpecies species;
     private final List<PokemonObserver> observers = new ArrayList<>();

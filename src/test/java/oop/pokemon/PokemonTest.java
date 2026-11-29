@@ -8,6 +8,9 @@ import oop.pokemon.model.Type;
 import oop.pokemon.observer.BattleLog;
 import oop.pokemon.observer.HealthChangedEvent;
 import oop.pokemon.observer.PokemonObserver;
+import oop.pokemon.observer.StatusEvent;
+import oop.pokemon.status.*;
+import oop.pokemon.status.StatusFixtures;
 import oop.pokemon.testutil.PokemonTestFactory;
 
 import org.junit.jupiter.api.Test;
@@ -73,5 +76,38 @@ class PokemonTest {
         List<Move> tooMany = List.of(TACKLE, EMBER, TACKLE, EMBER, TACKLE);
         assertThrows(IllegalArgumentException.class, () -> new PokemonSpecies(
                 "Test", Type.NORMAL, species.stats(), tooMany));
+    }
+
+    @Test 
+    void testStartsHealthy() {
+        assertSame(Healthy.INSTANCE, pokemon.getStatus());
+    }
+
+    @Test 
+    void testInflictPublishesOnce() {
+        List<StatusEvent> events = StatusFixtures.recordStatusEvents(pokemon);
+        assertTrue(pokemon.inflict(new Burned()));
+        assertEquals(List.of(new StatusEvent("Testmon", "Burned", "Testmon was burned!")), events);
+    }
+
+    @Test 
+    void testNoStatusStacks() {
+        pokemon.inflict(new Burned());
+        List<StatusEvent> events = StatusFixtures.recordStatusEvents(pokemon);
+        assertFalse(pokemon.inflict(new Poisoned()));
+        assertInstanceOf(Burned.class, pokemon.getStatus());
+        assertTrue(events.isEmpty());
+    }
+
+    @Test 
+    void testCureResetStatus(){
+        pokemon.inflict(new Burned());
+        List<StatusEvent> events = StatusFixtures.recordStatusEvents(pokemon);
+        pokemon.cure();
+        assertSame(Healthy.INSTANCE, pokemon.getStatus());
+        assertEquals("Testmon's burn was healed.", events.get(0).message());
+
+        pokemon.cure();
+        assertEquals(1, events.size());
     }
 }

@@ -12,6 +12,12 @@ public class BattleLog implements PokemonObserver {
                 event.pokemonName(), event.previousHp(), event.currentHp(), event.maxHp()));
     }
 
+    @Override 
+    public void onStatusEvent(StatusEvent event){
+        //same log
+        entries.add(event.message());
+    }
+
     public List<String> getEntries() {
         return List.copyOf(entries);
     }
