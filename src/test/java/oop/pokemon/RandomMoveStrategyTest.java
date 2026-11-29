@@ -3,11 +3,13 @@ package oop.pokemon;
 import oop.pokemon.model.Pokemon;
 import oop.pokemon.model.Type;
 import oop.pokemon.strategy.RandomMoveStrategy;
+import oop.pokemon.testutil.PokemonTestFactory;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static oop.pokemon.PokemonTestFactory.*;
+import static oop.pokemon.testutil.PokemonTestFactory.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RandomMoveStrategyTest {

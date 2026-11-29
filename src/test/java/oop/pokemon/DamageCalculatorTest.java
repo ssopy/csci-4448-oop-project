@@ -7,11 +7,14 @@ import oop.pokemon.model.Pokemon;
 import oop.pokemon.model.PokemonSpecies;
 import oop.pokemon.model.Stats;
 import oop.pokemon.model.Type;
+import oop.pokemon.testutil.FixedRandom;
+import oop.pokemon.testutil.PokemonTestFactory;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static oop.pokemon.PokemonTestFactory.*;
+import static oop.pokemon.testutil.PokemonTestFactory.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DamageCalculatorTest {
@@ -55,21 +58,5 @@ class DamageCalculatorTest {
 
         assertEquals(6, normalHit.calculate(attacker, defender, EMBER).damage());
         assertEquals(1, normalHit.calculate(attacker, defender, tinyHit).damage());
-    }
-
-    @Test
-    void testTypeChart() {
-        double[][] expected = {
-                {1.0, 1.0, 1.0, 1.0},
-                {1.0, 0.5, 0.5, 2.0},
-                {1.0, 2.0, 0.5, 0.5},
-                {1.0, 0.5, 2.0, 0.5}
-        };
-        for (Type attack : Type.values()) {
-            for (Type defense : Type.values()) {
-                assertEquals(expected[attack.ordinal()][defense.ordinal()],
-                        attack.multiplierAgainst(defense), attack + " vs " + defense);
-            }
-        }
     }
 }

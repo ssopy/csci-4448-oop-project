@@ -6,11 +6,14 @@ import oop.pokemon.battle.DamageCalculator;
 import oop.pokemon.model.Pokemon;
 import oop.pokemon.model.Type;
 import oop.pokemon.strategy.MoveStrategy;
+import oop.pokemon.testutil.FixedRandom;
+import oop.pokemon.testutil.PokemonTestFactory;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static oop.pokemon.PokemonTestFactory.*;
+import static oop.pokemon.testutil.PokemonTestFactory.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BattleTest {

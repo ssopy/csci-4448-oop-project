@@ -8,12 +8,14 @@ import oop.pokemon.model.Type;
 import oop.pokemon.observer.BattleLog;
 import oop.pokemon.observer.HealthChangedEvent;
 import oop.pokemon.observer.PokemonObserver;
+import oop.pokemon.testutil.PokemonTestFactory;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static oop.pokemon.PokemonTestFactory.*;
+import static oop.pokemon.testutil.PokemonTestFactory.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PokemonTest {

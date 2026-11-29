@@ -2,6 +2,8 @@ package oop.pokemon.model;
 
 import oop.pokemon.observer.HealthChangedEvent;
 import oop.pokemon.observer.PokemonObserver;
+import oop.pokemon.status.Healthy;
+import oop.pokemon.status.StatusCondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,7 @@ public class Pokemon {
     private final PokemonSpecies species;
     private final List<PokemonObserver> observers = new ArrayList<>();
     private int currentHp;
+    private StatusCondition status = Healthy.INSTANCE;
 
     public Pokemon(PokemonSpecies species) {
         this.species = Objects.requireNonNull(species);
@@ -70,6 +73,39 @@ public class Pokemon {
         int previousHp = currentHp;
         currentHp += Math.min(amount, getStats().maxHp() - currentHp);
         publishHealthChange(previousHp);
+    }
+
+    public StatusCondition getStatus(){
+        return status;
+    }
+
+    public boolean inflict(StatusCondition incoming){
+        //gives this pokemon a new status if healthy
+        Objects.requireNonNull(incoming);
+        StatusCondition next = status.apply(incoming);
+        if(next == status){
+            return false;
+        }
+        status = next; 
+        announce(next.onsetMessage(getName()));
+        return true;
+    }
+
+    public void cure(){
+        //returns pokemon state to healthy
+        StatusCondition previous = status;
+        status = Healthy.INSTANCE;
+        if(previous != status){
+            announce(previous.recoveryMessage(getName()));
+        }
+    }
+
+    //publish events
+    public void announce(String message){
+        StatusEvent event = new StatusEvent(getName(), status.name(), Objects.requireNonNull(message));
+        for(PokemonObserver observer : List.copyOf(observers)){
+            observer.onStatusEvent(event);
+        }
     }
 
     private void publishHealthChange(int previousHp) {
