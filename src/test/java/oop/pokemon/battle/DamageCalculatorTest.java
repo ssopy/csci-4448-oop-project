@@ -1,12 +1,11 @@
-package oop.pokemon;
+package oop.pokemon.battle;
 
-import oop.pokemon.battle.DamageCalculator;
-import oop.pokemon.battle.DamageRoll;
 import oop.pokemon.model.Move;
 import oop.pokemon.model.Pokemon;
 import oop.pokemon.model.PokemonSpecies;
 import oop.pokemon.model.Stats;
 import oop.pokemon.model.Type;
+import oop.pokemon.status.*;
 import oop.pokemon.testutil.FixedRandom;
 import oop.pokemon.testutil.PokemonTestFactory;
 
@@ -58,5 +57,12 @@ class DamageCalculatorTest {
 
         assertEquals(6, normalHit.calculate(attacker, defender, EMBER).damage());
         assertEquals(1, normalHit.calculate(attacker, defender, tinyHit).damage());
+    }
+
+    @Test 
+    void testBurnHalvesDamage() {
+        Pokemon normal = pokemonFactory.createPokemon("Test", Type.NORMAL, 100, 50, TACKLE);
+        attacker.inflict(new Burned());
+        assertEquals(20, normalHit.calculate(attacker, normal, EMBER).damage());
     }
 }

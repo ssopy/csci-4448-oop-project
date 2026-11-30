@@ -7,19 +7,29 @@ import oop.pokemon.strategy.MoveStrategy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
+import java.util.Random;
 
 public class Battle {
     private final Pokemon player;
     private final Pokemon cpu;
     private final MoveStrategy cpuStrategy;
     private final DamageCalculator damageCalculator;
+    private final TurnOrder turnOrder;
+    private final MoveEffectApplier effectApplier;
 
     public Battle(Pokemon player, Pokemon cpu, MoveStrategy cpuStrategy, DamageCalculator damageCalculator) {
+        this(player, cpu, cpuStrategy, damageCalculator, new SpeedTurnOrder(), new MoveEffectApplier(new Random()));
+    }
+
+    public Battle(Pokemon player, Pokemon cpu, MoveStrategy cpuStrategy, DamageCalculator damageCalculator, TurnOrder turnOrder, MoveEffectApplier effectApplier){
         this.player = Objects.requireNonNull(player);
         this.cpu = Objects.requireNonNull(cpu);
         this.cpuStrategy = Objects.requireNonNull(cpuStrategy);
         this.damageCalculator = Objects.requireNonNull(damageCalculator);
-        if (player == cpu) {
+        this.turnOrder = Objects.requireNonNull(turnOrder);
+        this.effectApplier = Objects.requireNonNull(effectApplier);
+        if(player == cpu){
             throw new IllegalArgumentException("Each side needs its own Pokemon instance.");
         }
     }
@@ -36,17 +46,28 @@ public class Battle {
         Move cpuMove = cpuStrategy.chooseMove(cpu, player);
         requireKnownMove(cpu, cpuMove);
 
+        //mapping action to attacker
+        Map<Pokemon, Action> actions = Map.of(player, new Action(cpu, playerMove),
+                                        cpu, new Action(player, cpuMove));
+
+
         List<AttackResult> results = new ArrayList<>();
-        // Player wins speed ties for this milestone.
-        if (player.getStats().speed() >= cpu.getStats().speed()) {
-            results.add(attack(player, cpu, playerMove));
-            if (!cpu.isFainted()) {
-                results.add(attack(cpu, player, cpuMove));
+        //playing the whole turn
+        for(Pokemon attacker : turnOrder.order(player, cpu)){
+            if(isOver()){
+                break; //one of them fainted
             }
-        } else {
-            results.add(attack(cpu, player, cpuMove));
-            if (!player.isFainted()) {
-                results.add(attack(player, cpu, playerMove));
+            Action action = actions.get(attacker);
+            if(attacker.getStatus().tryToAct(attacker)){
+                results.add(attack(attacker, action.defender(), action.move()));
+                effectApplier.apply(action.move(), action.defender());
+            }
+        }
+
+        //end of turn status effects
+        for(Pokemon pokemon : List.of(player, cpu)){
+            if(!pokemon.isFainted()){
+                pokemon.getStatus().onTurnEnd(pokemon);
             }
         }
         return List.copyOf(results);
@@ -64,4 +85,6 @@ public class Battle {
             throw new IllegalArgumentException(pokemon.getName() + " does not know that move.");
         }
     }
+
+    private record Action(Pokemon defender, Move move){}
 }
