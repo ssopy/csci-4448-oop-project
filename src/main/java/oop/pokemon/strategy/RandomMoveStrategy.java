@@ -15,9 +15,6 @@ public class RandomMoveStrategy implements MoveStrategy {
 
     @Override
     public Move chooseMove(Pokemon self, Pokemon opponent) {
-        if (self.isFainted()) {
-            throw new IllegalStateException("A fainted Pokemon cannot choose a move.");
-        }
         return self.getMoves().get(random.nextInt(self.getMoves().size()));
     }
 }

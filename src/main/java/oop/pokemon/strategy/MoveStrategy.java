@@ -5,5 +5,6 @@ import oop.pokemon.model.Pokemon;
 
 @FunctionalInterface
 public interface MoveStrategy {
+    //strategy pattern
     Move chooseMove(Pokemon self, Pokemon opponent);
 }
