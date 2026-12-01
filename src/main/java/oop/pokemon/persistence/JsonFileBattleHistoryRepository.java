@@ -63,7 +63,8 @@ public class JsonFileBattleHistoryRepository implements BattleHistoryRepository{
             }finally{
                 Files.deleteIfExists(temp);
             }
-        }catch (IOException | JsonIOException e){
+            moveIntoPlace(temp);
+        }catch (IOException e){
             throw new IllegalStateException("Could not save battle history to " + file, e);
         }
     }
