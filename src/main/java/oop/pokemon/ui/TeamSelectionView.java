@@ -5,6 +5,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -15,8 +16,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import oop.pokemon.factory.PokemonFactory;
 import oop.pokemon.model.Pokemon;
+import oop.pokemon.strategy.Difficulty;
 import oop.pokemon.team.ChosenTeamFactory;
 import oop.pokemon.team.RandomTeamFactory;
 import oop.pokemon.team.Team;
@@ -30,15 +33,16 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public final class TeamSelectionView extends BorderPane {
     private static final PseudoClass INVALID = PseudoClass.getPseudoClass("invalid");
 
     private final PokemonFactory pokemonFactory;
     private final Random random;
-    private final BiConsumer<String, TeamFactory> onStart;
-    private final TextField trainerName = new TextField("Sopy");
+    private final Consumer<BattleSetup> onStart;
+    private final TextField trainerName = new TextField("Red");
+    private final ChoiceBox<Difficulty> difficulty = new ChoiceBox<>();
     private final Label trainerError = new Label();
     private final Label selectionError = new Label();
     private final Label selectionCount = new Label();
@@ -46,7 +50,7 @@ public final class TeamSelectionView extends BorderPane {
     private final Set<String> selectedNames = new LinkedHashSet<>();
 
     public TeamSelectionView(PokemonFactory pokemonFactory, Random random,
-                             BiConsumer<String, TeamFactory> onStart) {
+                             Consumer<BattleSetup> onStart) {
         this.pokemonFactory = Objects.requireNonNull(pokemonFactory);
         this.random = Objects.requireNonNull(random);
         this.onStart = Objects.requireNonNull(onStart);
@@ -73,6 +77,30 @@ public final class TeamSelectionView extends BorderPane {
         VBox trainerSection = new VBox(6, trainerLabel, trainerName, trainerError);
         trainerSection.getStyleClass().add("trainer-section");
 
+        difficulty.getItems().addAll(Difficulty.values());
+        difficulty.setValue(Difficulty.EASY);
+        difficulty.setId("cpu-difficulty");
+        difficulty.getStyleClass().add("difficulty-select");
+        difficulty.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Difficulty value) {
+                return value == null ? "" : value.displayName();
+            }
+
+            @Override
+            public Difficulty fromString(String value) {
+                return Difficulty.valueOf(value.toUpperCase(Locale.ROOT));
+            }
+        });
+        String difficultyHelp = "Easy: random moves. Medium: mixed strategy. "
+                + "Hard: type effectiveness, then move power.";
+        difficulty.setTooltip(new Tooltip(difficultyHelp));
+        difficulty.setAccessibleHelp(difficultyHelp);
+        Label difficultyLabel = label("CPU difficulty", "field-label");
+        difficultyLabel.setLabelFor(difficulty);
+        VBox difficultySection = new VBox(6, difficultyLabel, difficulty);
+        HBox setupFields = new HBox(24, trainerSection, difficultySection);
+
         Label rosterLabel = label("Available Pokémon", "section-title");
         selectionCount.getStyleClass().add("selection-count");
         Region countSpacer = new Region();
@@ -80,7 +108,7 @@ public final class TeamSelectionView extends BorderPane {
         HBox selectionHeading = new HBox(12, rosterLabel, countSpacer, selectionCount);
         selectionHeading.setAlignment(Pos.CENTER_LEFT);
         selectionHeading.getStyleClass().add("selection-heading");
-        setTop(new VBox(24, heading, trainerSection, selectionHeading));
+        setTop(new VBox(24, heading, setupFields, selectionHeading));
 
         TilePane speciesGrid = new TilePane(12, 12);
         speciesGrid.setPrefColumns(3);
@@ -156,15 +184,17 @@ public final class TeamSelectionView extends BorderPane {
             choices.values().stream().findFirst().ifPresent(CheckBox::requestFocus);
             return;
         }
-        onStart.accept(trainerName.getText().strip(),
-                new ChosenTeamFactory(pokemonFactory, List.copyOf(selectedNames)));
+        startTeam(new ChosenTeamFactory(pokemonFactory, List.copyOf(selectedNames)));
     }
 
     private void startRandomTeam() {
         if (validateTrainerName()) {
-            onStart.accept(trainerName.getText().strip(),
-                    new RandomTeamFactory(pokemonFactory, random, Team.MAX_SIZE));
+            startTeam(new RandomTeamFactory(pokemonFactory, random, Team.MAX_SIZE));
         }
+    }
+
+    private void startTeam(TeamFactory playerFactory) {
+        onStart.accept(new BattleSetup(trainerName.getText().strip(), playerFactory, difficulty.getValue()));
     }
 
     private boolean validateTrainerName() {

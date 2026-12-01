@@ -17,6 +17,7 @@
 .field-label { -fx-label-padding: 0 0 6px 0; }
 .trainer-section { -fx-padding: 0 0 20px 0; }
 .text-field { -fx-padding: 10px 12px; -fx-background-radius: 7px; -fx-border-radius: 7px; }
+.difficulty-select { -fx-pref-width: 200px; -fx-pref-height: 40px; -fx-background-radius: 7px; }
 #trainer-name:invalid { -fx-border-color: #a3362e; }
 .selection-heading { -fx-padding: 4px 0 12px 0; }
 .selection-count { -fx-font-weight: bold; -fx-text-fill: #376b56; }
