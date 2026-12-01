@@ -49,8 +49,7 @@ public final class TeamSelectionView extends BorderPane {
     private final Map<String, CheckBox> choices = new LinkedHashMap<>();
     private final Set<String> selectedNames = new LinkedHashSet<>();
 
-    public TeamSelectionView(PokemonFactory pokemonFactory, Random random,
-                             Consumer<BattleSetup> onStart) {
+    public TeamSelectionView(PokemonFactory pokemonFactory, Random random, Consumer<BattleSetup> onStart, Runnable onShowHistory) {
         this.pokemonFactory = Objects.requireNonNull(pokemonFactory);
         this.random = Objects.requireNonNull(random);
         this.onStart = Objects.requireNonNull(onStart);
@@ -62,6 +61,14 @@ public final class TeamSelectionView extends BorderPane {
         Label introduction = label("Pick one to six Pokémon. Your first pick leads the battle.", "muted");
         VBox heading = new VBox(8, eyebrow, title, introduction);
         heading.getStyleClass().add("page-header");
+        Button history = new Button("Battle history");
+        history.setId("team-history");
+        history.getStyleClass().add("secondary-button");
+        history.setOnAction(event -> onShowHistory.run());
+        Region headingSpacer = new Region();
+        HBox.setHgrow(headingSpacer, Priority.ALWAYS);
+        HBox header = new HBox(16, heading, headingSpacer, history);
+        header.setAlignment(Pos.TOP_LEFT);
 
         trainerName.setId("trainer-name");
         trainerName.setPromptText("Trainer name");
@@ -108,7 +115,7 @@ public final class TeamSelectionView extends BorderPane {
         HBox selectionHeading = new HBox(12, rosterLabel, countSpacer, selectionCount);
         selectionHeading.setAlignment(Pos.CENTER_LEFT);
         selectionHeading.getStyleClass().add("selection-heading");
-        setTop(new VBox(24, heading, setupFields, selectionHeading));
+        setTop(new VBox(24, header, setupFields, selectionHeading));
 
         TilePane speciesGrid = new TilePane(12, 12);
         speciesGrid.setPrefColumns(3);
@@ -198,8 +205,14 @@ public final class TeamSelectionView extends BorderPane {
     }
 
     private boolean validateTrainerName() {
-        if (trainerName.getText().isBlank()) {
+        String name = trainerName.getText().strip();
+        if (name.isBlank()) {
             showTrainerError("Enter your trainer name to start a battle.");
+            trainerName.requestFocus();
+            return false;
+        }
+        if (name.equalsIgnoreCase("CPU") || name.equalsIgnoreCase("DRAW")) {
+            showTrainerError("Choose a trainer name other than CPU or DRAW.");
             trainerName.requestFocus();
             return false;
         }

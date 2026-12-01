@@ -30,9 +30,10 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
     private final ListView<String> log = new ListView<>();
     private final Button newBattle = new Button("New battle");
     private final Label result = new Label("Choose a move for your active Pokémon.");
+    private final Label historyError = new Label();
     private Consumer<Move> moveSelected;
 
-    public JavaFxBattleView(String playerTrainer, String cpuTrainer, Runnable onNewBattle) {
+    public JavaFxBattleView(String playerTrainer, String cpuTrainer, Runnable onNewBattle, Runnable onShowHistory) {
         getStyleClass().add("battle-view");
         player = new CombatantCard(playerTrainer, "player");
         cpu = new CombatantCard(cpuTrainer, "cpu");
@@ -41,8 +42,16 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
         newBattle.setId("new-battle");
         newBattle.getStyleClass().add("secondary-button");
         newBattle.setOnAction(event -> onNewBattle.run());
-        HBox header = new HBox(16, new VBox(6, label("BATTLE", "eyebrow"),
-                label("Pokémon Fight Simulator", "page-title")), spacer, newBattle);
+        Button history = new Button("Battle history");
+        history.setId("battle-history");
+        history.getStyleClass().add("secondary-button");
+        history.setOnAction(event -> onShowHistory.run());
+        Label title = label("Pokémon Fight Simulator", "page-title");
+        title.setWrapText(true);
+        VBox heading = new VBox(6, label("BATTLE", "eyebrow"), title);
+        heading.setMinWidth(0);
+        HBox.setHgrow(heading, Priority.ALWAYS);
+        HBox header = new HBox(16, heading, spacer, history, newBattle);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("page-header");
         setTop(header);
@@ -53,6 +62,11 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
         result.setId("battle-result");
         result.setWrapText(true);
         result.getStyleClass().add("battle-result");
+        historyError.setId("history-save-error");
+        historyError.setWrapText(true);
+        historyError.getStyleClass().add("validation-error");
+        historyError.setVisible(false);
+        historyError.setManaged(false);
         moves.setHgap(12);
         moves.setVgap(12);
         moves.setId("move-choices");
@@ -79,7 +93,7 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
                 setText(null);
             }
         });
-        VBox content = new VBox(16, combatants, result, label("Choose your move", "section-title"),
+        VBox content = new VBox(16, combatants, result, historyError, label("Choose your move", "section-title"),
                 moves, label("Battle log", "section-title"), log);
         content.getStyleClass().add("battle-content");
         VBox.setVgrow(log, Priority.ALWAYS);
@@ -91,6 +105,12 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
 
     public void setOnMoveSelected(Consumer<Move> handler) {
         moveSelected = Objects.requireNonNull(handler);
+    }
+
+    public void showHistorySaveError(String message) {
+        historyError.setText(message);
+        historyError.setVisible(true);
+        historyError.setManaged(true);
     }
 
     @Override
