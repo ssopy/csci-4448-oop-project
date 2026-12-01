@@ -2,7 +2,7 @@ package oop.pokemon.persistence;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonParseException;
+import com.google.gson.JsonIOException;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -38,7 +38,7 @@ public class JsonFileBattleHistoryRepository implements BattleHistoryRepository{
             }
             //[null] can show up in file
             return List.of(records);
-        } catch (IOException | JsonParseException | IllegalArgumentException | NullPointerException e){
+        } catch (IOException | RuntimeException e){
             throw new IllegalStateException("Battle history file is unreadable or corrupt: " + file, e);
         }
     }
@@ -55,8 +55,13 @@ public class JsonFileBattleHistoryRepository implements BattleHistoryRepository{
             Files.createDirectories(folder);
             //Create and write to a temp file
             Path temp = Files.createTempFile(folder, file.getFileName().toString(), ".tmp");
-            try(Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)){
-                gson.toJson(records.toArray(BattleRecord[]::new), writer);
+            try{
+                try(Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)){
+                    gson.toJson(records.toArray(BattleRecord[]::new), writer);
+                }
+                moveIntoPlace(temp);
+            }finally{
+                Files.deleteIfExists(temp);
             }
             moveIntoPlace(temp);
         }catch (IOException e){

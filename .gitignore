@@ -5,6 +5,7 @@ out/
 .idea/
 *.iml
 .DS_Store
+/data/
 
 .bloop/
 .metals/
