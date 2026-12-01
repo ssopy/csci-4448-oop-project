@@ -6,7 +6,7 @@ import oop.pokemon.model.Pokemon;
 import java.util.Objects;
 import java.util.Random;
 
-public class RandomMoveStrategy implements MoveStrategy {
+public class RandomMoveStrategy extends AbstractMoveStrategy {
     private final Random random;
 
     public RandomMoveStrategy(Random random) {
@@ -14,7 +14,7 @@ public class RandomMoveStrategy implements MoveStrategy {
     }
 
     @Override
-    public Move chooseMove(Pokemon self, Pokemon opponent) {
+    protected Move pick(Pokemon self, Pokemon opponent) {
         return self.getMoves().get(random.nextInt(self.getMoves().size()));
     }
 }
