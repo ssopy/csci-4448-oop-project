@@ -6,6 +6,7 @@ import oop.pokemon.model.PokemonSpecies;
 
 import java.io.Reader;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -41,6 +42,14 @@ public class JsonPokemonFactory implements PokemonFactory {
             throw new IllegalArgumentException("Unknown Pokemon: " + speciesName);
         }
         return new Pokemon(species);
+    }
+
+    @Override
+    public List<String> availableSpecies() {
+        return speciesByName.values().stream()
+                .map(PokemonSpecies::name)
+                .sorted()
+                .toList();
     }
 
     private static String key(String name) {

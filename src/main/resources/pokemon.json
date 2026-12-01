@@ -5,7 +5,9 @@
     "stats": { "maxHp": 120, "attack": 52, "defense": 43, "speed": 65 },
     "moves": [
       { "name": "Tackle", "type": "NORMAL", "power": 40 },
-      { "name": "Ember", "type": "FIRE", "power": 40 }
+      { "name": "Ember", "type": "FIRE", "power": 40, "effect": "BURN", "effectChance": 0.1 },
+      { "name": "Scratch", "type": "NORMAL", "power": 40 },
+      { "name": "Fire Fang", "type": "FIRE", "power": 65, "effect": "BURN", "effectChance": 0.1 }
     ]
   },
   {
@@ -14,7 +16,9 @@
     "stats": { "maxHp": 120, "attack": 48, "defense": 65, "speed": 43 },
     "moves": [
       { "name": "Tackle", "type": "NORMAL", "power": 40 },
-      { "name": "Water Gun", "type": "WATER", "power": 40 }
+      { "name": "Water Gun", "type": "WATER", "power": 40 },
+      { "name": "Water Pulse", "type": "WATER", "power": 60 },
+      { "name": "Body Slam", "type": "NORMAL", "power": 85, "effect": "PARALYSIS", "effectChance": 0.3 }
     ]
   },
   {
@@ -23,7 +27,108 @@
     "stats": { "maxHp": 120, "attack": 49, "defense": 49, "speed": 45 },
     "moves": [
       { "name": "Tackle", "type": "NORMAL", "power": 40 },
-      { "name": "Vine Whip", "type": "GRASS", "power": 45 }
+      { "name": "Vine Whip", "type": "GRASS", "power": 45 },
+      { "name": "Razor Leaf", "type": "GRASS", "power": 55 },
+      { "name": "Seed Bomb", "type": "GRASS", "power": 80 }
+    ]
+  },
+  {
+    "name": "Pikachu",
+    "type": "ELECTRIC",
+    "stats": { "maxHp": 110, "attack": 55, "defense": 40, "speed": 90 },
+    "moves": [
+      { "name": "Quick Attack", "type": "NORMAL", "power": 40 },
+      { "name": "Thunder Shock", "type": "ELECTRIC", "power": 40, "effect": "PARALYSIS", "effectChance": 0.1 },
+      { "name": "Spark", "type": "ELECTRIC", "power": 65, "effect": "PARALYSIS", "effectChance": 0.3 },
+      { "name": "Thunderbolt", "type": "ELECTRIC", "power": 90, "effect": "PARALYSIS", "effectChance": 0.1 }
+    ]
+  },
+  {
+    "name": "Eevee",
+    "type": "NORMAL",
+    "stats": { "maxHp": 120, "attack": 55, "defense": 50, "speed": 55 },
+    "moves": [
+      { "name": "Tackle", "type": "NORMAL", "power": 40 },
+      { "name": "Quick Attack", "type": "NORMAL", "power": 40 },
+      { "name": "Swift", "type": "NORMAL", "power": 60 },
+      { "name": "Body Slam", "type": "NORMAL", "power": 85, "effect": "PARALYSIS", "effectChance": 0.3 }
+    ]
+  },
+  {
+    "name": "Glaceon",
+    "type": "ICE",
+    "stats": { "maxHp": 130, "attack": 60, "defense": 110, "speed": 65 },
+    "moves": [
+      { "name": "Tackle", "type": "NORMAL", "power": 40 },
+      { "name": "Icy Wind", "type": "ICE", "power": 55 },
+      { "name": "Ice Beam", "type": "ICE", "power": 90 },
+      { "name": "Ice Fang", "type": "ICE", "power": 65 }
+    ]
+  },
+  {
+    "name": "Sandshrew",
+    "type": "GROUND",
+    "stats": { "maxHp": 130, "attack": 75, "defense": 85, "speed": 40 },
+    "moves": [
+      { "name": "Scratch", "type": "NORMAL", "power": 40 },
+      { "name": "Mud-Slap", "type": "GROUND", "power": 20 },
+      { "name": "Bulldoze", "type": "GROUND", "power": 60 },
+      { "name": "Dig", "type": "GROUND", "power": 80 }
+    ]
+  },
+  {
+    "name": "Pidgey",
+    "type": "FLYING",
+    "stats": { "maxHp": 110, "attack": 45, "defense": 40, "speed": 56 },
+    "moves": [
+      { "name": "Tackle", "type": "NORMAL", "power": 40 },
+      { "name": "Gust", "type": "FLYING", "power": 40 },
+      { "name": "Quick Attack", "type": "NORMAL", "power": 40 },
+      { "name": "Wing Attack", "type": "FLYING", "power": 60 }
+    ]
+  },
+  {
+    "name": "Geodude",
+    "type": "ROCK",
+    "stats": { "maxHp": 130, "attack": 80, "defense": 100, "speed": 20 },
+    "moves": [
+      { "name": "Tackle", "type": "NORMAL", "power": 40 },
+      { "name": "Rock Throw", "type": "ROCK", "power": 50 },
+      { "name": "Rock Tomb", "type": "ROCK", "power": 60 },
+      { "name": "Rock Slide", "type": "ROCK", "power": 75 }
+    ]
+  },
+  {
+    "name": "Abra",
+    "type": "PSYCHIC",
+    "stats": { "maxHp": 100, "attack": 50, "defense": 35, "speed": 90 },
+    "moves": [
+      { "name": "Confusion", "type": "PSYCHIC", "power": 50 },
+      { "name": "Swift", "type": "NORMAL", "power": 60 },
+      { "name": "Psybeam", "type": "PSYCHIC", "power": 65 },
+      { "name": "Psychic", "type": "PSYCHIC", "power": 90 }
+    ]
+  },
+  {
+    "name": "Vulpix",
+    "type": "FIRE",
+    "stats": { "maxHp": 110, "attack": 41, "defense": 40, "speed": 65 },
+    "moves": [
+      { "name": "Quick Attack", "type": "NORMAL", "power": 40 },
+      { "name": "Ember", "type": "FIRE", "power": 40, "effect": "BURN", "effectChance": 0.1 },
+      { "name": "Incinerate", "type": "FIRE", "power": 60 },
+      { "name": "Flamethrower", "type": "FIRE", "power": 90, "effect": "BURN", "effectChance": 0.1 }
+    ]
+  },
+  {
+    "name": "Psyduck",
+    "type": "WATER",
+    "stats": { "maxHp": 120, "attack": 52, "defense": 48, "speed": 55 },
+    "moves": [
+      { "name": "Scratch", "type": "NORMAL", "power": 40 },
+      { "name": "Water Gun", "type": "WATER", "power": 40 },
+      { "name": "Confusion", "type": "PSYCHIC", "power": 50 },
+      { "name": "Water Pulse", "type": "WATER", "power": 60 }
     ]
   }
 ]
