@@ -58,6 +58,7 @@ public class JsonFileBattleHistoryRepository implements BattleHistoryRepository{
             try(Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)){
                 gson.toJson(records.toArray(BattleRecord[]::new), writer);
             }
+            moveIntoPlace(temp);
         }catch (IOException e){
             throw new IllegalStateException("Could not save battle history to " + file, e);
         }
