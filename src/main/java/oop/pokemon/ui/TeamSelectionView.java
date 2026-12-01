@@ -10,7 +10,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -56,19 +58,12 @@ public final class TeamSelectionView extends BorderPane {
         getStyleClass().add("team-selection");
         setPadding(new Insets(32));
 
-        Label eyebrow = label("Pokémon fight simulator", "eyebrow");
-        Label title = label("Choose your team", "page-title");
         Label introduction = label("Pick one to six Pokémon. Your first pick leads the battle.", "muted");
-        VBox heading = new VBox(8, eyebrow, title, introduction);
-        heading.getStyleClass().add("page-header");
         Button history = new Button("Battle history");
         history.setId("team-history");
         history.getStyleClass().add("secondary-button");
         history.setOnAction(event -> onShowHistory.run());
-        Region headingSpacer = new Region();
-        HBox.setHgrow(headingSpacer, Priority.ALWAYS);
-        HBox header = new HBox(16, heading, headingSpacer, history);
-        header.setAlignment(Pos.TOP_LEFT);
+        HBox header = PageHeader.create("Pick your team", history);
 
         trainerName.setId("trainer-name");
         trainerName.setPromptText("Trainer name");
@@ -115,7 +110,7 @@ public final class TeamSelectionView extends BorderPane {
         HBox selectionHeading = new HBox(12, rosterLabel, countSpacer, selectionCount);
         selectionHeading.setAlignment(Pos.CENTER_LEFT);
         selectionHeading.getStyleClass().add("selection-heading");
-        setTop(new VBox(24, header, setupFields, selectionHeading));
+        setTop(new VBox(24, new VBox(header, introduction), setupFields, selectionHeading));
 
         TilePane speciesGrid = new TilePane(12, 12);
         speciesGrid.setPrefColumns(3);
@@ -139,6 +134,16 @@ public final class TeamSelectionView extends BorderPane {
             choice.setTooltip(new Tooltip(pokemon.getStats().maxHp() + " HP · "
                     + pokemon.getMoves().size() + " moves"));
             choice.getStyleClass().add("species-choice");
+            Sprites.front(name).ifPresent(sprite -> {
+                ImageView icon = new ImageView(sprite);
+                icon.setSmooth(false);
+                icon.setPreserveRatio(true);
+                icon.setFitHeight(Math.min(56, sprite.getHeight() * 1.5));
+                StackPane iconBox = new StackPane(icon);
+                iconBox.setMinSize(64, 56);
+                iconBox.setPrefSize(64, 56);
+                choice.setGraphic(iconBox);
+            });
             choice.selectedProperty().addListener((observable, previous, selected) -> {
                 if (selected) {
                     selectedNames.add(name);

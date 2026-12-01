@@ -1,6 +1,13 @@
 package oop.pokemon.ui;
 
+import javafx.geometry.HPos;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Ellipse;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -37,8 +44,6 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
         getStyleClass().add("battle-view");
         player = new CombatantCard(playerTrainer, "player");
         cpu = new CombatantCard(cpuTrainer, "cpu");
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
         newBattle.setId("new-battle");
         newBattle.getStyleClass().add("secondary-button");
         newBattle.setOnAction(event -> onNewBattle.run());
@@ -46,19 +51,23 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
         history.setId("battle-history");
         history.getStyleClass().add("secondary-button");
         history.setOnAction(event -> onShowHistory.run());
-        Label title = label("Pokémon Fight Simulator", "page-title");
-        title.setWrapText(true);
-        VBox heading = new VBox(6, label("BATTLE", "eyebrow"), title);
-        heading.setMinWidth(0);
-        HBox.setHgrow(heading, Priority.ALWAYS);
-        HBox header = new HBox(16, heading, spacer, history, newBattle);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.getStyleClass().add("page-header");
-        setTop(header);
+        setTop(PageHeader.create("Battle", newBattle, history));
 
-        HBox combatants = new HBox(20, player, cpu);
-        HBox.setHgrow(player, Priority.ALWAYS);
-        HBox.setHgrow(cpu, Priority.ALWAYS);
+        GridPane combatants = new GridPane();
+        combatants.setId("battle-field");
+        combatants.getStyleClass().add("battle-field");
+        ColumnConstraints fieldLeft = new ColumnConstraints();
+        fieldLeft.setPercentWidth(50);
+        ColumnConstraints fieldRight = new ColumnConstraints();
+        fieldRight.setPercentWidth(50);
+        combatants.getColumnConstraints().addAll(fieldLeft, fieldRight);
+        GridPane.setValignment(cpu, VPos.TOP);
+        GridPane.setValignment(player, VPos.BOTTOM);
+        GridPane.setHalignment(player, HPos.RIGHT);
+        combatants.add(cpu, 0, 0);
+        combatants.add(cpu.stage, 1, 0);
+        combatants.add(player.stage, 0, 1);
+        combatants.add(player, 1, 1);
         result.setId("battle-result");
         result.setWrapText(true);
         result.getStyleClass().add("battle-result");
@@ -93,7 +102,7 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
                 setText(null);
             }
         });
-        VBox content = new VBox(16, combatants, result, historyError, label("Choose your move", "section-title"),
+        VBox content = new VBox(16, combatants, result, historyError,
                 moves, label("Battle log", "section-title"), log);
         content.getStyleClass().add("battle-content");
         VBox.setVgrow(log, Priority.ALWAYS);
@@ -163,15 +172,25 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
         for (int index = 0; index < choices.size(); index++) {
             Move move = choices.get(index);
             Label name = label(move.name(), "move-name");
-            Label detail = label(String.format(Locale.ROOT, "%s · %d power", displayType(move.type().name()),
-                    move.power()), "muted");
+            String typeName = displayType(move.type().name());
+            String detail = String.format(Locale.ROOT, "%s · %d power", typeName, move.power());
+            Label badge = label(typeName.toUpperCase(Locale.ROOT), "type-badge");
+            badge.getStyleClass().add(typeClass(move.type().name()));
+            Region gap = new Region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            HBox meta = new HBox(10, badge, gap, label("PWR " + move.power(), "move-power"));
+            meta.setAlignment(Pos.CENTER_LEFT);
+            VBox graphic = new VBox(8, name, meta);
+            graphic.setMaxWidth(Double.MAX_VALUE);
             Button button = new Button();
-            button.setGraphic(new VBox(5, name, detail));
+            button.setGraphic(graphic);
+            button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            graphic.prefWidthProperty().bind(button.widthProperty().subtract(36));
             button.setMaxWidth(Double.MAX_VALUE);
             button.setAlignment(Pos.CENTER_LEFT);
             button.setId("move-" + move.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-"));
-            button.setAccessibleText("Use " + move.name() + ", " + detail.getText());
-            button.getStyleClass().add("move-button");
+            button.setAccessibleText("Use " + move.name() + ", " + detail);
+            button.getStyleClass().addAll("move-button", typeClass(move.type().name()));
             button.setOnAction(event -> moveSelected.accept(move));
             if (move.effectChance() > 0) {
                 button.setTooltip(new Tooltip(String.format(Locale.ROOT, "%.0f%% chance of %s",
@@ -212,23 +231,43 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
         return label;
     }
 
+    private static String typeClass(String type) {
+        return "type-" + type.toLowerCase(Locale.ROOT);
+    }
+
     private static String displayType(String type) {
         return type.charAt(0) + type.substring(1).toLowerCase(Locale.ROOT);
     }
 
     private static final class CombatantCard extends VBox {
         private final Label name = label("Preparing team…", "pokemon-name");
-        private final Label type = label("", "type-label");
+        private final Label type = label("", "type-badge");
         private final Label status = label("Healthy", "status-label");
         private final Label hp = label("", "hp-value");
         private final ProgressBar hpBar = new ProgressBar(1);
+        private final ImageView sprite = new ImageView();
+        private final StackPane stage;
+        private final boolean back;
         private Pokemon pokemon;
 
         private CombatantCard(String trainer, String side) {
-            super(12);
+            super(8);
+            back = side.equals("player");
+            Ellipse platform = new Ellipse(back ? 120 : 100, back ? 26 : 22);
+            platform.getStyleClass().add("platform");
+            StackPane.setAlignment(platform, Pos.BOTTOM_CENTER);
+            StackPane.setAlignment(sprite, Pos.BOTTOM_CENTER);
+            StackPane.setMargin(sprite, new Insets(0, 0, back ? 4 : 14, 0));
+            sprite.setId(side + "-sprite");
+            stage = new StackPane(platform, sprite);
+            stage.getStyleClass().add("sprite-stage");
+            stage.setMinHeight(back ? 170 : 150);
+            stage.setMouseTransparent(true);
+            getStyleClass().add(side + "-card");
             getStyleClass().add("combatant-card");
             setMinWidth(0);
             setMaxWidth(Double.MAX_VALUE);
+            setMaxHeight(USE_PREF_SIZE);
             name.setId(side + "-name");
             name.setWrapText(true);
             hp.setId(side + "-hp");
@@ -239,14 +278,27 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
             hpBar.setPrefHeight(12);
             hpBar.setMaxHeight(12);
             hpBar.getStyleClass().add("hp-bar");
-            getChildren().addAll(label(trainer, "trainer-label"), name,
-                    new HBox(12, type, status), hpBar, hp);
+            HBox nameRow = new HBox(10, name, type);
+            nameRow.setAlignment(Pos.CENTER_LEFT);
+            Label hpTag = label("HP", "hp-tag");
+            HBox hpRow = new HBox(8, hpTag, hpBar);
+            hpRow.setAlignment(Pos.CENTER);
+            HBox.setHgrow(hpBar, Priority.ALWAYS);
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            HBox footer = new HBox(8, status, spacer, hp);
+            footer.setAlignment(Pos.CENTER_LEFT);
+            getChildren().addAll(label(trainer, "trainer-label"), nameRow, hpRow, footer);
         }
 
         private void show(Pokemon active) {
             pokemon = Objects.requireNonNull(active);
             name.setText(active.getName());
-            type.setText(displayType(active.getType().name()));
+            type.setText(displayType(active.getType().name()).toUpperCase(Locale.ROOT));
+            type.getStyleClass().removeIf(style -> style.startsWith("type-") && !style.equals("type-badge"));
+            type.getStyleClass().add(typeClass(active.getType().name()));
+            Sprites.show(sprite, back ? Sprites.back(active.getName()) : Sprites.front(active.getName()),
+                    back ? 3.0 : 2.4);
             status.setText(active.getStatus().name());
             updateHp(active.getCurrentHp(), active.getStats().maxHp());
         }
@@ -257,7 +309,14 @@ public class JavaFxBattleView extends BorderPane implements BattleView {
 
         private void updateHp(int current, int max) {
             hp.setText(String.format(Locale.ROOT, "%d / %d HP", current, max));
-            hpBar.setProgress((double) current / max);
+            double ratio = (double) current / max;
+            hpBar.setProgress(ratio);
+            hpBar.getStyleClass().removeAll("hp-mid", "hp-low");
+            if (ratio <= 0.2) {
+                hpBar.getStyleClass().add("hp-low");
+            } else if (ratio <= 0.5) {
+                hpBar.getStyleClass().add("hp-mid");
+            }
             hpBar.setAccessibleText(pokemon.getName() + ": " + hp.getText());
         }
     }

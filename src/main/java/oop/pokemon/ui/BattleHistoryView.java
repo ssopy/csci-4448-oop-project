@@ -52,14 +52,7 @@ public final class BattleHistoryView extends BorderPane {
         back.setCancelButton(true);
         back.getStyleClass().add("secondary-button");
         back.setOnAction(event -> onBack.run());
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox heading = new HBox(16, label("Battle history", "page-title"), spacer, back);
-        heading.setAlignment(Pos.CENTER_LEFT);
-        Label introduction = label("Completed battles, newest first. Select a column heading to sort.", "muted");
-        VBox header = new VBox(10, heading, introduction);
-        header.getStyleClass().add("page-header");
-        setTop(header);
+        setTop(PageHeader.create("Battle history", back));
 
         configureBattles();
         wins.setId("history-wins");
