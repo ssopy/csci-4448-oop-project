@@ -2,6 +2,8 @@
 
 Ben Javier and Sopy Thann · Java 21
 
+![Battle screen showing active Pokémon, HP bars, move choices, CPU difficulty, and the battle log](docs/images/battle-screen.png)
+
 ## Run
 
 ```sh
@@ -42,6 +44,10 @@ is preserved.
 ./gradlew test
 ```
 
+Integration tests play complete six-Pokémon team battles on Easy, Medium, and Hard
+with seeded randomness. They check automatic replacements, repeatable battle
+results, and history saved to and reloaded from temporary JSON files.
+
 ## Required design patterns
 
 | Pattern | Interfaces | Implementations and use |
@@ -56,3 +62,6 @@ Additional patterns
 **Model-View-Presenter** (`BattlePresenter`, `BattleView`, `JavaFxBattleView`),
 **Null Object** (`Healthy`),  
 **Repository** (`BattleHistoryRepository` and its JSON-file/in-memory implementations).
+
+AI Usage:
+Sopy: Used AI for writing the code for the visuals.
